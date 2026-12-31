@@ -1,6 +1,6 @@
-// The GitHub key that saves prices is published in key.json, locked with the shop password.
-// ponytail: only as strong as the password, since anyone can download key.json and guess. The key can only run
-// this repository's jobs, so the worst case is wrong prices. Move the key to a small server if that ever matters.
+// The key that signs prices is published in key.json, locked with the shop password.
+// ponytail: only as strong as the password, since anyone can download key.json and guess. It signs prices and
+// nothing else, so the worst case is wrong prices. Pick a longer password if that ever matters.
 const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 const text = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer)));
 

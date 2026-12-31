@@ -1,12 +1,8 @@
-name: Set today's prices
-run-name: Prices 22K ${{ inputs.g22 }}, 20K ${{ inputs.g20 }}, fancy ${{ inputs.sf }}, pure ${{ inputs.sp }}
+name: Back up today's prices
 on:
+  schedule:
+    - cron: '12,32,52 3-16 * * *' # 8:42 am to 10:22 pm IST
   workflow_dispatch:
-    inputs:
-      g22: { description: 'Gold 22 karat, 10 gram, before GST', required: true }
-      g20: { description: 'Gold 20 karat, 10 gram, before GST', required: true }
-      sf: { description: 'Silver jewellery fancy, 10 gram, before GST', required: true }
-      sp: { description: 'Pure silver jewellery, 10 gram, before GST', required: true }
 permissions:
   contents: write
 jobs:
@@ -14,17 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node set-prices.mjs
-        env:
-          g22: ${{ inputs.g22 }}
-          g20: ${{ inputs.g20 }}
-          sf: ${{ inputs.sf }}
-          sp: ${{ inputs.sp }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node sync-prices.mjs
       - run: |
           git add prices.json
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Set prices for today'
+          git commit -m 'Back up prices for today'
           for try in 1 2 3; do git pull --rebase && git push && exit 0; sleep 3; done
           exit 1

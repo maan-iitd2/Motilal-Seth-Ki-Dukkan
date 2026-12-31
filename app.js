@@ -1,6 +1,7 @@
 import { KINDS, beforeGst, goodPrices, price, readTag } from './calc.js';
 import { ITEMS, artSvg } from './items.js';
 import { unlockKey } from './key.js';
+import { readPrices, sendPrices } from './store.js';
 
 const TEXT = {
   en: {
@@ -14,10 +15,10 @@ const TEXT = {
     point: 'Put the tag inside the box', wrong: 'This is not a shop tag. Try another tag.', opening: 'Opening camera…',
     blocked: 'Camera is blocked. Allow the camera for this site in your phone settings, then press Try again.',
     noCamera: 'Camera did not open. Close other camera apps, then press Try again.', gram: 'gram',
-    key: 'Password (only the first time on this phone)', save: 'Save for all phones', saving: 'Saving… wait about 30 seconds.',
-    saved: 'Saved! Other phones get it in about 5 minutes.', kd: 'KD Jewellers today, before GST:',
+    key: 'Password (only the first time on this phone)', save: 'Save for all phones', saving: 'Saving…',
+    saved: 'Saved! Other phones get it in 2 minutes.', kd: 'KD Jewellers today, before GST:',
     badPrices: 'Check the prices. They must be for 10 gram, and 22 karat must be more than 20 karat.',
-    badKey: 'The password is wrong or too old. Type it again.', noKey: 'The password is not ready yet. Ask the owner.', notSaved: 'Not saved. Check internet and press Save again.',
+    badKey: 'Wrong password. Type it again.', notSaved: 'Not saved. Check internet and press Save again.',
   },
   hi: {
     shop: 'मोतीलाल सेठ की दुकान', other: 'English', scan: 'स्कैन करें', setPrices: 'आज के भाव डालें', demoTags: 'डेमो टैग',
@@ -30,10 +31,10 @@ const TEXT = {
     point: 'टैग को डिब्बे के अंदर रखें', wrong: 'यह दुकान का टैग नहीं है। दूसरा टैग दिखाएँ।', opening: 'कैमरा खुल रहा है…',
     blocked: 'कैमरा बंद है। फ़ोन की सेटिंग में कैमरा चालू करें, फिर दोबारा दबाएँ।',
     noCamera: 'कैमरा नहीं खुला। दूसरे कैमरा ऐप बंद करें, फिर दोबारा दबाएँ।', gram: 'ग्राम',
-    key: 'पासवर्ड (इस फ़ोन पर सिर्फ़ पहली बार)', save: 'सभी फ़ोन के लिए सेव करें', saving: 'सेव हो रहा है… 30 सेकंड रुकें।',
-    saved: 'सेव हो गया! दूसरे फ़ोन पर 5 मिनट में दिखेगा।', kd: 'KD Jewellers आज, बिना जीएसटी:',
+    key: 'पासवर्ड (इस फ़ोन पर सिर्फ़ पहली बार)', save: 'सभी फ़ोन के लिए सेव करें', saving: 'सेव हो रहा है…',
+    saved: 'सेव हो गया! दूसरे फ़ोन पर 2 मिनट में दिखेगा।', kd: 'KD Jewellers आज, बिना जीएसटी:',
     badPrices: 'भाव जाँचें। भाव 10 ग्राम का हो, और 22 कैरेट का भाव 20 कैरेट से ज़्यादा हो।',
-    badKey: 'पासवर्ड गलत या पुराना है। फिर से लिखें।', noKey: 'पासवर्ड अभी तैयार नहीं है। मालिक से पूछें।', notSaved: 'सेव नहीं हुआ। इंटरनेट देखें और फिर से दबाएँ।',
+    badKey: 'पासवर्ड गलत है। फिर से लिखें।', notSaved: 'सेव नहीं हुआ। इंटरनेट देखें और फिर से दबाएँ।',
   },
 };
 const REPO = 'maan-iitd2/Motilal-Seth-Ki-Dukkan';
@@ -71,9 +72,26 @@ function usePrices(got) {
 }
 
 async function loadPrices() {
-  usePrices(await getFile('prices.json'));
+  const show = (got) => { usePrices(got); if (prices) loading = false; draw(); };
+  await Promise.all([
+    getFile('prices.json').then(show),
+    getFile('key.json').then((key) => key && readPrices(key.public).then(show)),
+  ]);
   loading = false;
   draw();
+}
+
+async function savePrices(next, password) {
+  const locked = await getFile('key.json');
+  if (!locked) return 'notSaved';
+  // remembered on this phone until the shop password changes
+  const mine = load('signKey');
+  const key = mine?.updated === locked.updated ? mine.key : await unlockKey(locked, password);
+  store('signKey', key && { key, updated: locked.updated });
+  if (!key) return 'badKey';
+  if (!await sendPrices(next, key, locked.public)) return 'notSaved';
+  usePrices(next);
+  return 'saved';
 }
 
 const isToday = (time) => new Date(time).toDateString() === new Date().toDateString();
@@ -84,25 +102,6 @@ function priceNote() {
   if (prices.demo) return t('demo');
   const when = new Date(prices.updated).toLocaleString(lang + '-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   return `${t(isOld() ? 'old' : 'updated')} ${when}`;
-}
-
-// A GitHub job checks and saves the prices. The shop key can only start jobs, it cannot change this site.
-async function savePrices(next, key) {
-  const api = (path, init) => fetch(`https://api.github.com/repos/${REPO}/actions/${path}`, {
-    ...init, cache: 'no-store', signal: AbortSignal.timeout(20000),
-    headers: { Authorization: `Bearer ${key}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
-  });
-  const inputs = Object.fromEntries(KINDS.map((kind) => [kind, String(next[kind])]));
-  const sent = await api('workflows/prices.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs, return_run_details: true }) });
-  if ([401, 403, 404].includes(sent.status)) return 'badKey';
-  if (!sent.ok) return 'notSaved';
-  const { workflow_run_id: id } = await sent.json();
-  for (let tries = 0; tries < 45; tries++) {
-    await new Promise((done) => setTimeout(done, 4000));
-    const run = await (await api('runs/' + id)).json();
-    if (run.status === 'completed') return run.conclusion === 'success' ? 'saved' : 'notSaved';
-  }
-  return 'notSaved';
 }
 
 /* ---------- drawing ---------- */
@@ -233,7 +232,7 @@ $('setBtn').onclick = async () => {
   const form = $('setForm');
   form.reset();
   for (const kind of KINDS) form[kind].placeholder = prices?.[kind] ?? '';
-  $('keyRow').hidden = !!load('shopKey');
+  $('keyRow').hidden = !!load('signKey');
   $('setSay').textContent = $('kdHint').textContent = '';
   $('setSheet').showModal();
   const kd = await getFile('rate.json');
@@ -245,25 +244,13 @@ $('setForm').onsubmit = async (e) => {
   e.preventDefault();
   const form = e.target, say = (key) => { $('setSay').textContent = t(key); };
   const next = Object.fromEntries(KINDS.map((kind) => [kind, Number(form[kind].value)]));
-  const typed = form.key.value.trim();
-  let key = load('shopKey');
   if (!goodPrices(next)) return say('badPrices');
-  if (!key && !typed) return say('badKey');
   $('saveBtn').disabled = true;
   say('saving');
-  let result = 'badKey';
-  if (!key) {
-    const locked = await getFile('key.json');
-    if (locked) key = await unlockKey(locked, typed);
-    else result = navigator.onLine ? 'noKey' : 'notSaved';
-  }
-  if (key) result = await savePrices(next, key).catch(() => 'notSaved');
+  const result = await savePrices({ ...next, updated: new Date().toISOString() }, form.key.value).catch(() => 'notSaved');
   $('saveBtn').disabled = false;
   say(result);
-  if (result === 'badKey') { store('shopKey', null); $('keyRow').hidden = false; form.key.value = ''; }
-  if (result !== 'saved') return;
-  store('shopKey', key);
-  usePrices({ ...next, updated: new Date().toISOString() });
+  $('keyRow').hidden = !!load('signKey');
   draw();
 };
 for (const d of all('dialog')) d.onclick = (e) => { if (e.target === d) d.close(); };

@@ -10,15 +10,12 @@ Scan a jewellery tag with a phone camera and see its price at today's shop price
 Press **Put today's prices**, type the four prices, press **Save for all phones**.
 All prices are for 10 gram, before GST: gold 22 karat, gold 20 karat, silver jewellery fancy, pure silver jewellery.
 
-The phone starts the `Set today's prices` job, which checks the prices and saves them to `prices.json`.
-Every phone reads that file, so it takes up to about 5 minutes to reach all of them.
+The first save on a phone asks for the shop password. No GitHub key or account is needed.
 
-The first save on a phone asks for the shop password. The password unlocks `key.json`, which holds a GitHub
-fine-grained token for this repository only, with **Actions: read and write** and nothing else. It can start jobs
-but cannot change the site. `key.json` is public, so a password that is easy to guess is a real risk to the prices.
+The prices go to HiveMQ's free public message broker, signed so that only someone with the password can change them. Phones read them on opening, on every scan, and every 2 minutes. A GitHub job copies them to
+`prices.json` as a backup. The locked signing key in `key.json` is public, so an easy password can be guessed.
 
-The token lasts at most a year. To replace it, copy the new token and run `lock-key.mjs` with it on stdin and the
-password in `SHOP_PASSWORD`, then push `key.json`. Without the app, the same job can be run from the Actions tab.
+New password: `SHOP_PASSWORD=... node new-password.mjs`, then push `key.json`.
 
 ## How the price is worked out
 
