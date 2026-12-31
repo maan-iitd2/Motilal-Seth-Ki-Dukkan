@@ -1,0 +1,19 @@
+name: Update gold rate
+on:
+  schedule:
+    - cron: '7,37 4-15 * * *' # every 30 min, 9:37 am to 9:07 pm IST
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node update-rate.mjs
+      - run: |
+          git diff --quiet rate.json && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update gold rate' rate.json
+          git push

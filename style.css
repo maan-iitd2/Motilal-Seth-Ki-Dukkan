@@ -1,0 +1,19 @@
+:root { --rani:#c2185b; --rani-dark:#8e0f42; --paper:#fff0f6; --gold:#f6b92b; --ink:#45091f; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+body { font:500 18px/1.4 Mukta, "Noto Sans Devanagari", system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+h1, .big, button, .btn, .tile { font-family:"Baloo 2", Mukta, system-ui, sans-serif; }
+button, .btn { font-size:22px; font-weight:700; line-height:1.2; color:var(--ink); border:0; border-radius:18px; padding:16px; min-height:60px; cursor:pointer; text-align:center; text-decoration:none; }
+.gold { background:var(--gold); box-shadow:0 5px 0 #b97f0a; }
+.gold:active { transform:translateY(4px); box-shadow:0 1px 0 #b97f0a; }
+.line { background:#fff; box-shadow:inset 0 0 0 3px var(--rani); color:var(--rani-dark); }
+.link { background:none; color:var(--rani-dark); font-size:18px; text-decoration:underline; text-underline-offset:4px; min-height:48px; padding:8px 12px; }
+:focus-visible { outline:4px solid #1d4ed8; outline-offset:3px; }
+/* shop awning */
+.awning { height:58px; background:repeating-linear-gradient(90deg, var(--rani) 0 40px, #fff 40px 80px);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% 38px no-repeat, radial-gradient(circle at 20px 0, #000 19.5px, #0000 20px) 0 38px/40px 20px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% 38px no-repeat, radial-gradient(circle at 20px 0, #000 19.5px, #0000 20px) 0 38px/40px 20px repeat-x; }
+.art { fill:none; stroke:var(--ink); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.art .f { fill:var(--gold); }
+.art .t { stroke:#d99a12; stroke-width:7; stroke-linecap:butt; }
+.art .b { stroke-width:6; stroke-dasharray:0 8; }
