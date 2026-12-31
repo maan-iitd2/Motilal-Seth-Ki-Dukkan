@@ -51,15 +51,16 @@ let item = null;
 const t = (key) => TEXT[lang][key];
 
 /* ---------- prices ---------- */
-// raw.githubusercontent shows a saved file within 5 minutes; the copy on this site is the fallback.
+// Two copies of each saved file: this site's own (fresh in about a minute) and GitHub's raw one (up to 5 minutes,
+// but works even if the site did not rebuild). Take whichever is newer.
 async function getFile(name) {
-  for (const url of [`https://raw.githubusercontent.com/${REPO}/main/${name}`, name]) {
+  const copies = await Promise.all([name, `https://raw.githubusercontent.com/${REPO}/main/${name}`].map(async (url) => {
     try {
       const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-      if (res.ok) return await res.json();
-    } catch { /* try the next one */ }
-  }
-  return null;
+      return res.ok ? await res.json() : null;
+    } catch { return null; }
+  }));
+  return copies.filter(Boolean).sort((a, b) => new Date(b.updated) - new Date(a.updated))[0] ?? null;
 }
 
 function usePrices(got) {
