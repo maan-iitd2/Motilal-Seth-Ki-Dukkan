@@ -64,8 +64,12 @@ export async function sendPrices(prices, privateKey, publicKey) {
   const text = JSON.stringify(prices);
   const key = await crypto.subtle.importKey('jwk', JSON.parse(privateKey), SIGN, false, ['sign']);
   const seal = encode(await crypto.subtle.sign(SIGN, key, new TextEncoder().encode(text)));
-  await visit(JSON.stringify({ prices: text, seal }));
-  return (await readPrices(publicKey))?.updated === prices.updated;
+  const message = JSON.stringify({ prices: text, seal });
+  for (let tries = 0; tries < 4; tries++) { // the broker can drop a visit or answer a moment late
+    await visit(message);
+    if ((await readPrices(publicKey))?.updated === prices.updated) return true;
+  }
+  return false;
 }
 
 export const clearPrices = () => visit(''); // for testing
