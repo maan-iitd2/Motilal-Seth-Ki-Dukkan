@@ -1,34 +1,41 @@
-import { price, readTag } from './calc.js';
+import { KINDS, beforeGst, goodPrices, price, readTag } from './calc.js';
 import { ITEMS, artSvg } from './items.js';
 
 const TEXT = {
   en: {
-    shop: 'Motilal Seth Ki Dukkan', other: 'हिंदी', todayRate: "Today's gold rate", per10: '24 karat, 10 gram',
-    scan: 'SCAN', changeRate: 'Change rate', demoTags: 'Demo tags', stop: 'Stop', retry: 'Try again', home: '‹ Home',
-    total: 'Total price', recalc: 'Recalculate', next: 'Scan next', making: 'Making charge', gst: 'GST',
-    gstYes: 'With GST 3%', gstNo: 'No GST', karat: 'Karat', newPrice: 'New price', done: 'Show this price',
-    typeRate: 'Type the rate for 24 karat, 10 gram', save: 'Save rate', useLive: 'Use online rate',
-    point: 'Put the tag inside the box', wrong: 'This is not a gold tag. Try another tag.',
+    shop: 'Motilal Seth Ki Dukkan', other: 'हिंदी', scan: 'SCAN', setPrices: "Put today's prices", demoTags: 'Demo tags',
+    g22: 'Gold 22 karat', g20: 'Gold 20 karat', sf: 'Silver jewellery fancy', sp: 'Pure silver jewellery',
+    per10: 'Price for 10 gram, before GST', updated: 'For 10 gram, before GST. Updated', old: 'Old prices! From',
+    demo: "Demo prices! Put today's prices.", noPrice: 'No prices found. Turn on internet.', loading: 'Getting prices…',
+    stop: 'Stop', retry: 'Try again', home: '‹ Home', total: 'Total price', recalc: 'Recalculate', next: 'Scan next',
+    payHow: 'How will the customer pay?', normal: 'Normal', cash: 'Cash', use22: '22 karat price', use20: '20 karat price',
+    making: 'Making charge', gst: 'GST', gstYes: 'With GST 3%', gstNo: 'No GST', newPrice: 'New price', done: 'Show this price',
+    point: 'Put the tag inside the box', wrong: 'This is not a shop tag. Try another tag.', opening: 'Opening camera…',
     blocked: 'Camera is blocked. Allow the camera for this site in your phone settings, then press Try again.',
-    noCamera: 'Camera did not open. Close other camera apps, then press Try again.', opening: 'Opening camera…',
-    gold: 'Gold', gram: 'gram', kt: 'karat', updated: 'IBJA rate, updated', mine: 'Your own rate',
-    old: 'Old rate! From', noRate: 'No rate found. Turn on internet, or press Change rate and type it.', loading: 'Getting rate…',
+    noCamera: 'Camera did not open. Close other camera apps, then press Try again.', gram: 'gram',
+    key: 'Shop key (only the first time on this phone)', save: 'Save for all phones', saving: 'Saving… wait about 30 seconds.',
+    saved: 'Saved! Other phones get it in about 5 minutes.', kd: 'KD Jewellers today, before GST:',
+    badPrices: 'Check the prices. They must be for 10 gram, and 22 karat must be more than 20 karat.',
+    badKey: 'The shop key is wrong or too old. Type it again.', notSaved: 'Not saved. Check internet and press Save again.',
   },
   hi: {
-    shop: 'मोतीलाल सेठ की दुकान', other: 'English', todayRate: 'आज का सोने का भाव', per10: '24 कैरेट, 10 ग्राम',
-    scan: 'स्कैन करें', changeRate: 'भाव बदलें', demoTags: 'डेमो टैग', stop: 'बंद करें', retry: 'फिर से करें', home: '‹ होम',
-    total: 'कुल कीमत', recalc: 'फिर से हिसाब', next: 'अगला स्कैन', making: 'बनवाई (मेकिंग चार्ज)', gst: 'जीएसटी',
-    gstYes: 'जीएसटी 3%', gstNo: 'बिना जीएसटी', karat: 'कैरेट', newPrice: 'नई कीमत', done: 'यह कीमत दिखाएँ',
-    typeRate: '24 कैरेट, 10 ग्राम का भाव लिखें', save: 'भाव सेव करें', useLive: 'ऑनलाइन भाव लें',
-    point: 'टैग को डिब्बे के अंदर रखें', wrong: 'यह सोने का टैग नहीं है। दूसरा टैग दिखाएँ।',
+    shop: 'मोतीलाल सेठ की दुकान', other: 'English', scan: 'स्कैन करें', setPrices: 'आज के भाव डालें', demoTags: 'डेमो टैग',
+    g22: 'सोना 22 कैरेट', g20: 'सोना 20 कैरेट', sf: 'चाँदी ज़ेवर फैंसी', sp: 'शुद्ध चाँदी ज़ेवर',
+    per10: '10 ग्राम का भाव, बिना जीएसटी', updated: '10 ग्राम, बिना जीएसटी। अपडेट', old: 'पुराने भाव! तारीख',
+    demo: 'ये डेमो भाव हैं! आज के भाव डालें।', noPrice: 'भाव नहीं मिले। इंटरनेट चालू करें।', loading: 'भाव आ रहे हैं…',
+    stop: 'बंद करें', retry: 'फिर से करें', home: '‹ होम', total: 'कुल कीमत', recalc: 'फिर से हिसाब', next: 'अगला स्कैन',
+    payHow: 'ग्राहक पैसे कैसे देगा?', normal: 'सामान्य', cash: 'नकद', use22: '22 कैरेट का भाव', use20: '20 कैरेट का भाव',
+    making: 'बनवाई (मेकिंग चार्ज)', gst: 'जीएसटी', gstYes: 'जीएसटी 3%', gstNo: 'बिना जीएसटी', newPrice: 'नई कीमत', done: 'यह कीमत दिखाएँ',
+    point: 'टैग को डिब्बे के अंदर रखें', wrong: 'यह दुकान का टैग नहीं है। दूसरा टैग दिखाएँ।', opening: 'कैमरा खुल रहा है…',
     blocked: 'कैमरा बंद है। फ़ोन की सेटिंग में कैमरा चालू करें, फिर दोबारा दबाएँ।',
-    noCamera: 'कैमरा नहीं खुला। दूसरे कैमरा ऐप बंद करें, फिर दोबारा दबाएँ।', opening: 'कैमरा खुल रहा है…',
-    gold: 'सोना', gram: 'ग्राम', kt: 'कैरेट', updated: 'IBJA भाव, अपडेट', mine: 'आपका लिखा भाव',
-    old: 'पुराना भाव! तारीख', noRate: 'भाव नहीं मिला। इंटरनेट चालू करें, या भाव बदलें दबाकर लिखें।', loading: 'भाव आ रहा है…',
+    noCamera: 'कैमरा नहीं खुला। दूसरे कैमरा ऐप बंद करें, फिर दोबारा दबाएँ।', gram: 'ग्राम',
+    key: 'दुकान की चाबी (इस फ़ोन पर सिर्फ़ पहली बार)', save: 'सभी फ़ोन के लिए सेव करें', saving: 'सेव हो रहा है… 30 सेकंड रुकें।',
+    saved: 'सेव हो गया! दूसरे फ़ोन पर 5 मिनट में दिखेगा।', kd: 'KD Jewellers आज, बिना जीएसटी:',
+    badPrices: 'भाव जाँचें। भाव 10 ग्राम का हो, और 22 कैरेट का भाव 20 कैरेट से ज़्यादा हो।',
+    badKey: 'दुकान की चाबी गलत या पुरानी है। फिर से लिखें।', notSaved: 'सेव नहीं हुआ। इंटरनेट देखें और फिर से दबाएँ।',
   },
 };
-// raw.githubusercontent shows a new rate within minutes; the copy on this site is the fallback.
-const RATE_URLS = ['https://raw.githubusercontent.com/maan-iitd2/Motilal-Seth-Ki-Dukkan/main/rate.json', 'rate.json'];
+const REPO = 'maan-iitd2/Motilal-Seth-Ki-Dukkan';
 
 const $ = (id) => document.getElementById(id);
 const all = (sel) => document.querySelectorAll(sel);
@@ -38,67 +45,96 @@ const load = (key) => { try { return JSON.parse(localStorage.getItem(key)); } ca
 const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: works without saving */ } };
 
 let lang = load('lang') === 'hi' ? 'hi' : 'en';
-let rate = null; // { rate, updated } or { rate, day } when typed by hand
+let prices = goodPrices(load('prices')) ? load('prices') : null; // last known, so the app opens without internet
 let loading = true;
 let item = null;
 const t = (key) => TEXT[lang][key];
 
-/* ---------- rate ---------- */
-const goodRate = (r) => r && r.rate >= 10000 && r.rate <= 1000000;
-
-async function loadRate() {
-  const mine = load('myRate');
-  if (goodRate(mine) && mine.day === today()) rate = mine; // a typed rate lasts for that day only
-  else {
-    for (const url of RATE_URLS) {
-      try {
-        const got = await (await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) })).json();
-        if (goodRate(got)) { rate = got; store('rate', got); break; }
-      } catch { /* try the next source, then the saved rate */ }
-    }
-    if (!rate || rate.day) rate = goodRate(load('rate')) ? load('rate') : null;
+/* ---------- prices ---------- */
+// raw.githubusercontent shows a saved file within 5 minutes; the copy on this site is the fallback.
+async function getFile(name) {
+  for (const url of [`https://raw.githubusercontent.com/${REPO}/main/${name}`, name]) {
+    try {
+      const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      if (res.ok) return await res.json();
+    } catch { /* try the next one */ }
   }
+  return null;
+}
+
+function usePrices(got) {
+  if (!goodPrices(got) || (prices && new Date(got.updated) <= new Date(prices.updated))) return;
+  prices = got;
+  store('prices', got);
+}
+
+async function loadPrices() {
+  usePrices(await getFile('prices.json'));
   loading = false;
   draw();
 }
 
-function rateNote() {
-  if (!rate) return loading ? t('loading') : t('noRate');
-  if (rate.day) return t('mine');
-  const at = new Date(rate.updated);
-  const when = at.toLocaleString(lang + '-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-  return `${isOld() ? t('old') : t('updated')} ${when}`;
+const isToday = (time) => new Date(time).toDateString() === new Date().toDateString();
+const isOld = () => (prices ? prices.demo || !isToday(prices.updated) : !loading);
+
+function priceNote() {
+  if (!prices) return t(loading ? 'loading' : 'noPrice');
+  if (prices.demo) return t('demo');
+  const when = new Date(prices.updated).toLocaleString(lang + '-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  return `${t(isOld() ? 'old' : 'updated')} ${when}`;
 }
-// IBJA gives no rate on weekends and holidays, so 4 days is the first gap that means trouble.
-const isOld = () => rate?.updated && Date.now() - new Date(rate.updated) > 4 * 864e5;
+
+// A GitHub job checks and saves the prices. The shop key can only start jobs, it cannot change this site.
+async function savePrices(next, key) {
+  const api = (path, init) => fetch(`https://api.github.com/repos/${REPO}/actions/${path}`, {
+    ...init, cache: 'no-store', signal: AbortSignal.timeout(20000),
+    headers: { Authorization: `Bearer ${key}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+  });
+  const inputs = Object.fromEntries(KINDS.map((kind) => [kind, String(next[kind])]));
+  const sent = await api('workflows/prices.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs, return_run_details: true }) });
+  if ([401, 403, 404].includes(sent.status)) return 'badKey';
+  if (!sent.ok) return 'notSaved';
+  const { workflow_run_id: id } = await sent.json();
+  for (let tries = 0; tries < 45; tries++) {
+    await new Promise((done) => setTimeout(done, 4000));
+    const run = await (await api('runs/' + id)).json();
+    if (run.status === 'completed') return run.conclusion === 'success' ? 'saved' : 'notSaved';
+  }
+  return 'notSaved';
+}
 
 /* ---------- drawing ---------- */
 function draw() {
   document.documentElement.lang = lang;
   for (const el of all('[data-t]')) el.textContent = t(el.dataset.t);
   $('lang').textContent = t('other');
-  for (const el of all('[data-rate]')) el.textContent = rate ? rupees(rate.rate) : '—';
-  for (const el of all('[data-when]')) { el.textContent = rateNote(); el.classList.toggle('old', !rate && !loading || !!isOld()); }
+  rows($('board'), KINDS.map((kind) => [t(kind), prices ? rupees(prices[kind]) : '—']));
+  for (const el of all('[data-when]')) { el.textContent = priceNote(); el.classList.toggle('old', !!isOld()); }
   if (!item) return;
 
   const form = new FormData($('opts'));
-  const making = Number(form.get('making')), karat = Number(form.get('karat')), gst = form.get('gst') === '1';
+  const making = Number(form.get('making')), gst = form.get('gst') === '1', cash = form.get('cash') === '1';
+  const gold = item.metal === 'gold';
   const known = ITEMS.find((i) => i.id === item.id && i.name === item.name);
-  $('art').innerHTML = artSvg(known); // our own drawings only, never text from the tag
+  $('art').innerHTML = artSvg(known ?? { metal: item.metal }); // our own drawings only, never text from the tag
   $('name').textContent = lang === 'hi' && known ? known.hi : item.name;
-  $('spec').textContent = `${item.weight} ${t('gram')} · ${karat} ${t('kt')}`;
+  $('spec').textContent = `${item.weight} ${t('gram')} · ${t(gold ? 'g22' : item.metal)}`;
+  $('pay').hidden = !gold; // cash changes only the gold price
 
-  const p = rate && price({ weight: item.weight, karat, rate10: rate.rate, making, gst });
+  const p = prices && price({ ...item, prices, cash, making, gst });
   for (const el of all('[data-total]')) el.textContent = p ? rupees(p.total) : '—';
-  const rows = p ? [
-    [`${t('gold')} (${karat} ${t('kt')})`, p.gold],
-    [`${t('making')} ${making}%`, p.makingCharge],
-    ...(gst ? [['CGST 1.5%', p.cgst], ['SGST 1.5%', p.sgst]] : [[t('gstNo'), 0]]),
-  ] : [];
-  $('lines').replaceChildren(...rows.map(([label, amount]) => {
+  rows($('lines'), p ? [
+    [`${item.weight} ${t('gram')}, ${t(gold ? (cash ? 'use20' : 'use22') : item.metal)}`, rupees(p.metalPrice)],
+    [`${t('making')} ${making}%`, rupees(p.makingCharge)],
+    ...(gst ? [['CGST 1.5%', rupees(p.cgst)], ['SGST 1.5%', rupees(p.sgst)]] : [[t('gstNo'), rupees(0)]]),
+  ] : []);
+}
+
+function rows(list, pairs) {
+  list.replaceChildren(...pairs.map(([label, amount]) => {
     const row = document.createElement('div');
     row.append(Object.assign(document.createElement('dt'), { textContent: label }),
-      Object.assign(document.createElement('dd'), { textContent: rupees(amount) }));
+      Object.assign(document.createElement('dd'), { textContent: amount }));
     return row;
   }));
 }
@@ -108,10 +144,9 @@ const tiles = (name, values, checked, unit = '') => values.map((v) =>
 
 function setItem(next) {
   item = next;
-  // every new item starts again at 15% making, with GST, and its own karat
+  // every new item starts again at the 22 karat price, 15% making, with GST
   $('opts').reset();
   $('makingTiles').innerHTML = tiles('making', [10, 11, 12, 13, 14, 15], 15, '%');
-  $('karatTiles').innerHTML = tiles('karat', [...new Set([24, 22, 20, 18, 14, item.karat])].sort((a, b) => b - a), item.karat);
 }
 
 /* ---------- screens: kept in the address, so the phone's back button works ---------- */
@@ -121,6 +156,7 @@ function route() {
   for (const s of ['home', 'scan', 'bill']) $(s).hidden = s !== screen;
   for (const d of all('dialog[open]')) d.close();
   screen === 'scan' ? startCamera() : stopCamera();
+  loadPrices();
   draw();
   scrollTo(0, 0);
 }
@@ -181,7 +217,7 @@ function look() {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return stopCamera();
   if (!$('scan').hidden) startCamera();
-  loadRate();
+  loadPrices();
 });
 
 /* ---------- buttons ---------- */
@@ -189,16 +225,38 @@ $('lang').onclick = () => { lang = lang === 'en' ? 'hi' : 'en'; store('lang', la
 $('scanBtn').onclick = $('next').onclick = () => { location.hash = 'scan'; };
 $('stop').onclick = () => { location.replace('#home'); };
 $('retry').onclick = startCamera;
-$('recalc').onclick = () => { loadRate(); $('sheet').showModal(); };
-$('opts').onchange = draw;
-$('rateBtn').onclick = () => { $('rateInput').value = rate?.rate ?? ''; $('rateSheet').showModal(); };
-$('rateForm').onsubmit = (e) => {
+$('recalc').onclick = () => $('sheet').showModal();
+$('opts').onchange = $('pay').onchange = draw;
+$('setBtn').onclick = async () => {
+  const form = $('setForm');
+  form.reset();
+  for (const kind of KINDS) form[kind].placeholder = prices?.[kind] ?? '';
+  $('keyRow').hidden = !!load('shopKey');
+  $('setSay').textContent = $('kdHint').textContent = '';
+  $('setSheet').showModal();
+  const kd = await getFile('rate.json');
+  if (!(kd?.withGst > 0) || !isToday(kd.updated)) return;
+  const pure = beforeGst(kd.withGst);
+  $('kdHint').textContent = `${t('kd')} ${t('g22')} ${rupees((pure * 22) / 24)}, ${t('g20')} ${rupees((pure * 20) / 24)}`;
+};
+$('setForm').onsubmit = async (e) => {
   e.preventDefault();
-  store('myRate', rate = { rate: Number($('rateInput').value), day: today() });
-  $('rateSheet').close();
+  const form = e.target, say = (key) => { $('setSay').textContent = t(key); };
+  const next = Object.fromEntries(KINDS.map((kind) => [kind, Number(form[kind].value)]));
+  const key = load('shopKey') || form.key.value.trim();
+  if (!goodPrices(next)) return say('badPrices');
+  if (!key) return say('badKey');
+  $('saveBtn').disabled = true;
+  say('saving');
+  const result = await savePrices(next, key).catch(() => 'notSaved');
+  $('saveBtn').disabled = false;
+  say(result);
+  if (result === 'badKey') { store('shopKey', null); $('keyRow').hidden = false; form.key.value = ''; }
+  if (result !== 'saved') return;
+  store('shopKey', key);
+  usePrices({ ...next, updated: new Date().toISOString() });
   draw();
 };
-$('liveRate').onclick = () => { store('myRate', null); $('rateSheet').close(); loadRate(); };
 for (const d of all('dialog')) d.onclick = (e) => { if (e.target === d) d.close(); };
 
 // A tag scanned with the phone's normal camera opens this page with the item in the address.
@@ -209,4 +267,4 @@ if (fromLink) {
 }
 addEventListener('hashchange', route);
 route();
-loadRate();
+setInterval(loadPrices, 120000); // phones left open on the counter also get new prices

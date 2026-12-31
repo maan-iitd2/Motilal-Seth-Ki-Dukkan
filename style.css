@@ -15,5 +15,6 @@ button, .btn { font-size:22px; font-weight:700; line-height:1.2; color:var(--ink
   mask:linear-gradient(#000 0 0) top/100% 38px no-repeat, radial-gradient(circle at 20px 0, #000 19.5px, #0000 20px) 0 38px/40px 20px repeat-x; }
 .art { fill:none; stroke:var(--ink); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
 .art .f { fill:var(--gold); }
-.art .t { stroke:#d99a12; stroke-width:7; stroke-linecap:butt; }
+.art.silver { --gold:#cfd5de; --band:#929cab; }
+.art .t { stroke:var(--band,#d99a12); stroke-width:7; stroke-linecap:butt; }
 .art .b { stroke-width:6; stroke-dasharray:0 8; }

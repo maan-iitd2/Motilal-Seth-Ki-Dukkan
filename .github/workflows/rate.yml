@@ -1,7 +1,7 @@
-name: Update gold rate
+name: Read KD Jewellers rate
 on:
   schedule:
-    - cron: '7,37 4-15 * * *' # every 30 min, 9:37 am to 9:07 pm IST
+    - cron: '4,34 3-7 * * *' # every 30 min, 8:34 am to 1:04 pm IST, when the shop sets its prices
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,10 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: npm install --no-save --no-package-lock playwright-core@1
       - run: node update-rate.mjs
       - run: |
-          git diff --quiet rate.json && exit 0
+          git add rate.json
+          git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Update gold rate' rate.json
-          git push
+          git commit -m 'Update KD Jewellers rate'
+          for try in 1 2 3; do git pull --rebase && git push && exit 0; sleep 3; done
+          exit 1

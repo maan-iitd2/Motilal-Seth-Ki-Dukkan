@@ -39,7 +39,7 @@ document.getElementById('tags').innerHTML = ITEMS.map((item) => {
   qr.addData(url);
   qr.make();
   return `<a class="tag" href="${url.replaceAll('&', '&amp;')}">${artSvg(item)}<h2>${item.name}</h2>
-    <p>${item.weight} gram · ${item.karat} karat</p><div class="qr">${qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}</div></a>`;
+    <p>${item.weight} gram · ${{ gold: '22 karat gold', sf: 'fancy silver', sp: 'pure silver' }[item.metal]}</p><div class="qr">${qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}</div></a>`;
 }).join('');
 </script>
 </body>
