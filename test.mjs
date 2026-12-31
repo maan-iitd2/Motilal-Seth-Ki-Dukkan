@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeGst, goodPrices, price, readTag, tagUrl } from './calc.js';
 import { ITEMS } from './items.js';
+import { lockKey, unlockKey } from './key.js';
 
 // 22 karat at 1,10,000 means pure gold at 1,20,000. 10 g making at 15% = 18,000.
 const prices = { g22: 110000, g20: 100000, sf: 1400, sp: 1500 };
@@ -25,4 +26,8 @@ for (const item of ITEMS) {
 assert.equal(readTag('https://x.com/?w=5&k=22').metal, 'gold');
 for (const bad of ['', 'hello', 'https://example.com/', 'https://x.com/?w=-5&m=gold', 'https://x.com/?w=5&k=18', 'https://x.com/?w=5&m=__proto__', 'https://x.com/?w=abc&m=sf'])
   assert.equal(readTag(bad), null, bad);
+const locked = await lockKey('the key', 'open sesame');
+assert.equal(await unlockKey(locked, ' Open Sesame'), 'the key');
+assert.equal(await unlockKey(locked, 'open'), null);
+assert.ok(!JSON.stringify(locked).includes('the key'));
 console.log('ok');

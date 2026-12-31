@@ -1,5 +1,6 @@
 import { KINDS, beforeGst, goodPrices, price, readTag } from './calc.js';
 import { ITEMS, artSvg } from './items.js';
+import { unlockKey } from './key.js';
 
 const TEXT = {
   en: {
@@ -13,10 +14,10 @@ const TEXT = {
     point: 'Put the tag inside the box', wrong: 'This is not a shop tag. Try another tag.', opening: 'Opening camera…',
     blocked: 'Camera is blocked. Allow the camera for this site in your phone settings, then press Try again.',
     noCamera: 'Camera did not open. Close other camera apps, then press Try again.', gram: 'gram',
-    key: 'Shop key (only the first time on this phone)', save: 'Save for all phones', saving: 'Saving… wait about 30 seconds.',
+    key: 'Password (only the first time on this phone)', save: 'Save for all phones', saving: 'Saving… wait about 30 seconds.',
     saved: 'Saved! Other phones get it in about 5 minutes.', kd: 'KD Jewellers today, before GST:',
     badPrices: 'Check the prices. They must be for 10 gram, and 22 karat must be more than 20 karat.',
-    badKey: 'The shop key is wrong or too old. Type it again.', notSaved: 'Not saved. Check internet and press Save again.',
+    badKey: 'The password is wrong or too old. Type it again.', noKey: 'The password is not ready yet. Ask the owner.', notSaved: 'Not saved. Check internet and press Save again.',
   },
   hi: {
     shop: 'मोतीलाल सेठ की दुकान', other: 'English', scan: 'स्कैन करें', setPrices: 'आज के भाव डालें', demoTags: 'डेमो टैग',
@@ -29,10 +30,10 @@ const TEXT = {
     point: 'टैग को डिब्बे के अंदर रखें', wrong: 'यह दुकान का टैग नहीं है। दूसरा टैग दिखाएँ।', opening: 'कैमरा खुल रहा है…',
     blocked: 'कैमरा बंद है। फ़ोन की सेटिंग में कैमरा चालू करें, फिर दोबारा दबाएँ।',
     noCamera: 'कैमरा नहीं खुला। दूसरे कैमरा ऐप बंद करें, फिर दोबारा दबाएँ।', gram: 'ग्राम',
-    key: 'दुकान की चाबी (इस फ़ोन पर सिर्फ़ पहली बार)', save: 'सभी फ़ोन के लिए सेव करें', saving: 'सेव हो रहा है… 30 सेकंड रुकें।',
+    key: 'पासवर्ड (इस फ़ोन पर सिर्फ़ पहली बार)', save: 'सभी फ़ोन के लिए सेव करें', saving: 'सेव हो रहा है… 30 सेकंड रुकें।',
     saved: 'सेव हो गया! दूसरे फ़ोन पर 5 मिनट में दिखेगा।', kd: 'KD Jewellers आज, बिना जीएसटी:',
     badPrices: 'भाव जाँचें। भाव 10 ग्राम का हो, और 22 कैरेट का भाव 20 कैरेट से ज़्यादा हो।',
-    badKey: 'दुकान की चाबी गलत या पुरानी है। फिर से लिखें।', notSaved: 'सेव नहीं हुआ। इंटरनेट देखें और फिर से दबाएँ।',
+    badKey: 'पासवर्ड गलत या पुराना है। फिर से लिखें।', noKey: 'पासवर्ड अभी तैयार नहीं है। मालिक से पूछें।', notSaved: 'सेव नहीं हुआ। इंटरनेट देखें और फिर से दबाएँ।',
   },
 };
 const REPO = 'maan-iitd2/Motilal-Seth-Ki-Dukkan';
@@ -244,12 +245,19 @@ $('setForm').onsubmit = async (e) => {
   e.preventDefault();
   const form = e.target, say = (key) => { $('setSay').textContent = t(key); };
   const next = Object.fromEntries(KINDS.map((kind) => [kind, Number(form[kind].value)]));
-  const key = load('shopKey') || form.key.value.trim();
+  const typed = form.key.value.trim();
+  let key = load('shopKey');
   if (!goodPrices(next)) return say('badPrices');
-  if (!key) return say('badKey');
+  if (!key && !typed) return say('badKey');
   $('saveBtn').disabled = true;
   say('saving');
-  const result = await savePrices(next, key).catch(() => 'notSaved');
+  let result = 'badKey';
+  if (!key) {
+    const locked = await getFile('key.json');
+    if (locked) key = await unlockKey(locked, typed);
+    else result = navigator.onLine ? 'noKey' : 'notSaved';
+  }
+  if (key) result = await savePrices(next, key).catch(() => 'notSaved');
   $('saveBtn').disabled = false;
   say(result);
   if (result === 'badKey') { store('shopKey', null); $('keyRow').hidden = false; form.key.value = ''; }

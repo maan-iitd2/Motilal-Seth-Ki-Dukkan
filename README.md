@@ -13,9 +13,12 @@ All prices are for 10 gram, before GST: gold 22 karat, gold 20 karat, silver jew
 The phone starts the `Set today's prices` job, which checks the prices and saves them to `prices.json`.
 Every phone reads that file, so it takes up to about 5 minutes to reach all of them.
 
-The shop key is a GitHub fine-grained token for this repository only, with **Actions: read and write** and nothing else.
-It can start jobs but cannot change the site. It is kept only on the phone where it was typed.
-Without the app, the same job can be run from the Actions tab.
+The first save on a phone asks for the shop password. The password unlocks `key.json`, which holds a GitHub
+fine-grained token for this repository only, with **Actions: read and write** and nothing else. It can start jobs
+but cannot change the site. `key.json` is public, so a password that is easy to guess is a real risk to the prices.
+
+The token lasts at most a year. To replace it, copy the new token and run `lock-key.mjs` with it on stdin and the
+password in `SHOP_PASSWORD`, then push `key.json`. Without the app, the same job can be run from the Actions tab.
 
 ## How the price is worked out
 
