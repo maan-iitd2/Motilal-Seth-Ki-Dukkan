@@ -23,6 +23,8 @@ for (const item of ITEMS) {
   const { id, name, weight, metal } = item;
   assert.deepEqual(readTag(tagUrl(item, 'https://example.com/shop/')), { id, name, weight, metal });
 }
+const own = { name: 'चूड़ी & कड़ा', weight: 12.345, metal: 'sf' }; // made on make.html, without an id
+assert.deepEqual(readTag(tagUrl(own, 'https://example.com/shop/')), { id: '', ...own });
 assert.equal(readTag('https://x.com/?w=5&k=22').metal, 'gold');
 for (const bad of ['', 'hello', 'https://example.com/', 'https://x.com/?w=-5&m=gold', 'https://x.com/?w=5&k=18', 'https://x.com/?w=5&m=__proto__', 'https://x.com/?w=abc&m=sf'])
   assert.equal(readTag(bad), null, bad);

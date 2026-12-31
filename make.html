@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c2185b">
+<title>Make tags · Motilal Seth Ki Dukkan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Mukta:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+main { max-width:560px; margin:auto; padding:0 16px max(20px,env(safe-area-inset-bottom)); }
+h1, h2 { font:800 32px/1.1 "Baloo 2",Mukta,sans-serif; color:var(--rani); }
+h2 { font-size:26px; margin:28px 0 8px; }
+fieldset { border:0; padding:0; margin:14px 0 0; }
+legend, .field { font-size:20px; font-weight:700; padding:0 0 6px; }
+.tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.tiles.things { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.tile { position:relative; display:grid; place-items:center; align-content:center; min-height:62px; padding:6px 2px; border-radius:16px; background:#fff; box-shadow:inset 0 0 0 2px #e3a5bf; font-size:18px; font-weight:700; line-height:1.1; text-align:center; cursor:pointer; }
+.things .tile { min-height:84px; font-size:13.5px; }
+.tile .art { width:46px; height:46px; }
+.tile input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.tile:has(:checked) { background:#ffe08a; box-shadow:inset 0 0 0 4px var(--rani); }
+.tile:has(:focus-visible) { outline:4px solid #1d4ed8; outline-offset:2px; }
+.field { display:block; margin-top:14px; padding:0; }
+.field input { display:block; width:100%; min-height:58px; margin-top:4px; font:700 28px "Baloo 2",Mukta,sans-serif; padding:4px 14px; border:3px solid var(--rani); border-radius:14px; color:var(--ink); background:#fff; }
+.pair { display:grid; grid-template-columns:3fr 2fr; gap:12px; align-items:end; }
+form button, .print { width:100%; margin-top:18px; }
+#say { min-height:28px; padding-top:10px; font-weight:700; }
+#list { list-style:none; padding:0; }
+#list li { display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:8px 8px 8px 12px; margin-bottom:8px; }
+#list .art { width:44px; height:44px; flex:none; }
+#list div { flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.25; }
+#list b { display:block; font-size:20px; }
+#list button { min-height:52px; padding:8px 14px; font-size:17px; box-shadow:none; background:#fde3ec; color:var(--rani-dark); }
+.links { display:flex; justify-content:space-between; }
+#sheet { display:none; }
+@page { size:A4; margin:10mm; }
+@media print {
+  body { background:#fff; }
+  .awning, main { display:none; }
+  /* 6 across and 6 down on A4, 3 x 4 cm each */
+  #sheet { display:grid; grid-template-columns:repeat(6,30mm); grid-auto-rows:40mm; }
+  .tag { width:30mm; height:40mm; overflow:hidden; break-inside:avoid; text-align:center; outline:.2mm dashed #999; padding:1mm; font:700 8pt/1.15 Mukta,"Noto Sans Devanagari",sans-serif; color:#000; }
+  .tag svg { display:block; width:28mm; height:28mm; }
+  .tag span { display:block; white-space:nowrap; overflow:hidden; }
+}
+</style>
+</head>
+<body>
+<div class="awning"></div>
+<main>
+  <div class="links"><a class="btn link" href="./" data-t="home"></a><a class="btn link" href="tags.html" data-t="demo"></a></div>
+  <h1 data-t="title"></h1>
+  <form id="form">
+    <fieldset><legend data-t="what"></legend><div class="tiles things" id="things"></div></fieldset>
+    <label class="field" id="otherRow" hidden><span data-t="name"></span><input id="other" maxlength="16" autocomplete="off"></label>
+    <fieldset><legend data-t="metal"></legend><div class="tiles">
+      <label class="tile"><input type="radio" name="metal" value="gold" checked><span data-t="gold"></span></label>
+      <label class="tile"><input type="radio" name="metal" value="sf"><span data-t="sf"></span></label>
+      <label class="tile"><input type="radio" name="metal" value="sp"><span data-t="sp"></span></label>
+    </div></fieldset>
+    <div class="pair">
+      <label class="field"><span data-t="weight"></span><input id="weight" type="number" inputmode="decimal" min="0.001" max="5000" step="0.001" required></label>
+      <label class="field"><span data-t="count"></span><input id="count" type="number" inputmode="numeric" min="1" max="200" step="1" value="1" required></label>
+    </div>
+    <button class="gold" data-t="add"></button>
+    <p id="say" role="status"></p>
+  </form>
+  <section id="ready" hidden>
+    <h2 id="total"></h2>
+    <ul id="list"></ul>
+    <button id="print" class="gold print" type="button" data-t="print"></button>
+    <button id="empty" class="link print" type="button" data-t="empty"></button>
+  </section>
+</main>
+<div id="sheet"></div>
+<script src="vendor/qrcode.js"></script>
+<script type="module">
+import { ITEMS, artSvg } from './items.js';
+import { readTag, tagUrl } from './calc.js';
+
+const TEXT = {
+  en: {
+    home: '‹ Home', demo: 'Demo tags', title: 'Make tags', what: 'What is it?', other: 'Other', name: 'Type its name',
+    metal: 'Gold or silver?', gold: 'Gold 22 karat', sf: 'Silver fancy', sp: 'Pure silver', weight: 'Weight in gram', count: 'Copies',
+    add: 'Add', added: 'Added:', needName: 'Type the name of the item.', bad: 'Check the weight.',
+    print: 'Print tags', remove: 'Remove', empty: 'Empty the list', sure: 'Remove all tags from the list?', gram: 'gram',
+    total: (tags, pages) => `${tags} ${tags === 1 ? 'tag' : 'tags'}, ${pages} A4 ${pages === 1 ? 'page' : 'pages'}`,
+  },
+  hi: {
+    home: '‹ होम', demo: 'डेमो टैग', title: 'टैग बनाएँ', what: 'क्या चीज़ है?', other: 'दूसरा', name: 'नाम लिखें',
+    metal: 'सोना या चाँदी?', gold: 'सोना 22 कैरेट', sf: 'चाँदी फैंसी', sp: 'शुद्ध चाँदी', weight: 'वज़न (ग्राम)', count: 'कितने टैग',
+    add: 'जोड़ें', added: 'जुड़ गया:', needName: 'चीज़ का नाम लिखें।', bad: 'वज़न जाँचें।',
+    print: 'टैग प्रिंट करें', remove: 'हटाएँ', empty: 'सूची खाली करें', sure: 'सूची से सारे टैग हटाएँ?', gram: 'ग्राम',
+    total: (tags, pages) => `${tags} टैग, ${pages} A4 पेज`,
+  },
+};
+const PER_PAGE = 36;
+qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+const $ = (id) => document.getElementById(id);
+const load = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+const lang = load('lang') === 'hi' ? 'hi' : 'en';
+const t = (key) => TEXT[lang][key];
+document.documentElement.lang = lang;
+for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+
+// The list is kept on this phone only. Tags do not need it: each one carries its own details.
+let list = load('tags') ?? [];
+const known = (name) => ITEMS.find((i) => i.name === name);
+const shown = (name) => (lang === 'hi' && known(name)?.hi) || name;
+const make = (tag, props, ...children) => { const el = Object.assign(document.createElement(tag), props); el.append(...children); return el; };
+
+$('things').innerHTML = ITEMS.map((i, n) =>
+  `<label class="tile"><input type="radio" name="thing" value="${i.name}"${n ? '' : ' checked'}>${artSvg(i)}${shown(i.name)}</label>`).join('')
+  + `<label class="tile"><input type="radio" name="thing" value="">${t('other')}</label>`;
+
+$('things').onchange = (e) => {
+  const item = known(e.target.value);
+  $('otherRow').hidden = !!item;
+  if (item) $('form').metal.value = item.metal;
+  else $('other').focus();
+};
+
+function qrSvg(item) {
+  const qr = qrcode(0, 'M');
+  // Hindi letters as they are, not as %E0%A4.. codes: a third of the length, so bigger dots that scan more easily
+  qr.addData(tagUrl(item, location.href).replace(/(%[89A-F][0-9A-F])+/g, decodeURIComponent));
+  qr.make();
+  return qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+}
+
+function draw() {
+  try { localStorage.setItem('tags', JSON.stringify(list)); } catch { /* private mode: the list lasts until the page closes */ }
+  const tags = list.reduce((sum, item) => sum + item.count, 0);
+  $('ready').hidden = !tags;
+  $('total').textContent = t('total')(tags, Math.ceil(tags / PER_PAGE));
+  $('list').replaceChildren(...list.map((item, n) => {
+    const row = make('li', { innerHTML: artSvg({ art: known(item.name)?.art, metal: item.metal }) });
+    row.append(
+      make('div', {}, make('b', { textContent: shown(item.name) + (item.count > 1 ? ` × ${item.count}` : '') }), `${item.weight} ${t('gram')} · ${t(item.metal)}`),
+      make('button', { type: 'button', textContent: t('remove'), onclick: () => { list.splice(n, 1); draw(); } }));
+    return row;
+  }));
+  $('sheet').replaceChildren(...list.flatMap((item) => {
+    const tag = make('div', { className: 'tag', innerHTML: qrSvg(item) });
+    tag.append(make('span', { textContent: shown(item.name) }), make('span', { textContent: `${item.weight} ${t('gram')}` }), make('span', { textContent: t(item.metal) }));
+    return Array.from({ length: item.count }, () => tag.cloneNode(true));
+  }));
+}
+
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  const name = e.target.thing.value || $('other').value.trim();
+  if (!name) { $('say').textContent = t('needName'); return $('other').focus(); }
+  const item = { name, weight: Number($('weight').value), metal: e.target.metal.value };
+  if (!readTag(tagUrl(item, location.href))) { $('say').textContent = t('bad'); return; }
+  list.push({ ...item, count: Number($('count').value) });
+  draw();
+  $('say').textContent = `${t('added')} ${shown(name)}, ${item.weight} ${t('gram')}`;
+  $('weight').value = ''; // same kind of item, next piece
+  $('count').value = 1;
+  $('weight').focus();
+};
+$('print').onclick = () => print();
+$('empty').onclick = () => { if (confirm(t('sure'))) { list = []; draw(); } };
+draw();
+</script>
+</body>
+</html>

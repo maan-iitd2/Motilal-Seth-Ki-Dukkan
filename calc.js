@@ -24,7 +24,7 @@ export const beforeGst = (rate) => Math.round(rate / 1.03);
 
 export function tagUrl(item, base) {
   const url = new URL('./', base);
-  url.search = new URLSearchParams({ id: item.id, n: item.name, w: item.weight, m: item.metal });
+  url.search = new URLSearchParams({ ...(item.id && { id: item.id }), n: item.name, w: item.weight, m: item.metal });
   return url.href;
 }
 

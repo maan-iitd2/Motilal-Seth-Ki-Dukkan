@@ -5,6 +5,11 @@ Scan a jewellery tag with a phone camera and see its price at today's shop price
 - App: https://maan-iitd2.github.io/Motilal-Seth-Ki-Dukkan/
 - 10 demo tags to scan or print: https://maan-iitd2.github.io/Motilal-Seth-Ki-Dukkan/tags.html
 
+## Make and print tags
+
+Press **Make tags** on the home screen, pick the item, type its weight, press **Add**, then **Print tags**.
+An A4 page holds 36 tags of 3 x 4 cm. Print at 100% size. The list stays on that phone; the tags work on every phone.
+
 ## Every morning
 
 Press **Put today's prices**, type the four prices, press **Save for all phones**.
@@ -35,6 +40,6 @@ It is only shown as a hint on the price screen. It never changes a bill.
 
 ## Change things
 
-- New item: add a line in `items.js`. Its tag appears on `tags.html`.
+- New item picture: add a line in `items.js`. It appears on `make.html` and `tags.html`.
 - Run locally: `npx serve`, then open the address it prints.
 - Check the maths: `node test.mjs`

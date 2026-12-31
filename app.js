@@ -5,7 +5,7 @@ import { readPrices, sendPrices } from './store.js';
 
 const TEXT = {
   en: {
-    shop: 'Motilal Seth Ki Dukkan', other: 'हिंदी', scan: 'SCAN', setPrices: "Put today's prices", demoTags: 'Demo tags',
+    shop: 'Motilal Seth Ki Dukkan', other: 'हिंदी', scan: 'SCAN', setPrices: "Put today's prices", makeTags: 'Make tags',
     g22: 'Gold 22 karat', g20: 'Gold 20 karat', sf: 'Silver jewellery fancy', sp: 'Pure silver jewellery',
     per10: 'Price for 10 gram, before GST', updated: 'For 10 gram, before GST. Updated', old: 'Old prices! From',
     demo: "Demo prices! Put today's prices.", noPrice: 'No prices found. Turn on internet.', loading: 'Getting prices…',
@@ -21,7 +21,7 @@ const TEXT = {
     badKey: 'Wrong password. Type it again.', notSaved: 'Not saved. Check internet and press Save again.',
   },
   hi: {
-    shop: 'मोतीलाल सेठ की दुकान', other: 'English', scan: 'स्कैन करें', setPrices: 'आज के भाव डालें', demoTags: 'डेमो टैग',
+    shop: 'मोतीलाल सेठ की दुकान', other: 'English', scan: 'स्कैन करें', setPrices: 'आज के भाव डालें', makeTags: 'टैग बनाएँ',
     g22: 'सोना 22 कैरेट', g20: 'सोना 20 कैरेट', sf: 'चाँदी ज़ेवर फैंसी', sp: 'शुद्ध चाँदी ज़ेवर',
     per10: '10 ग्राम का भाव, बिना जीएसटी', updated: '10 ग्राम, बिना जीएसटी। अपडेट', old: 'पुराने भाव! तारीख',
     demo: 'ये डेमो भाव हैं! आज के भाव डालें।', noPrice: 'भाव नहीं मिले। इंटरनेट चालू करें।', loading: 'भाव आ रहे हैं…',
@@ -116,8 +116,8 @@ function draw() {
   const form = new FormData($('opts'));
   const making = Number(form.get('making')), gst = form.get('gst') === '1', cash = form.get('cash') === '1';
   const gold = item.metal === 'gold';
-  const known = ITEMS.find((i) => i.id === item.id && i.name === item.name);
-  $('art').innerHTML = artSvg(known ?? { metal: item.metal }); // our own drawings only, never text from the tag
+  const known = ITEMS.find((i) => i.name === item.name);
+  $('art').innerHTML = artSvg({ art: known?.art, metal: item.metal }); // our own drawings only, never text from the tag
   $('name').textContent = lang === 'hi' && known ? known.hi : item.name;
   $('spec').textContent = `${item.weight} ${t('gram')} · ${t(gold ? 'g22' : item.metal)}`;
   $('pay').hidden = !gold; // cash changes only the gold price
